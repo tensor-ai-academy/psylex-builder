@@ -8,15 +8,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Extract ZIP and Setup
+      - name: Extract ZIP and Auto-Detect Structure
         run: |
           unzip -o psylex.zip
-          if [ -d "psylex" ]; then
-            cp -r psylex/* .
+          if [ ! -f "gradlew" ]; then
+            FOUND_DIR=$(find . -mindepth 2 -name "gradlew" -exec dirname {} \;)
+            if [ -n "$FOUND_DIR" ]; then
+              cp -r $FOUND_DIR/* .
+            fi
           fi
-          if [ ! -f ".env" ]; then
-            echo "GEMINI_API_KEY=12345" > .env
-          fi
+          echo "GEMINI_API_KEY=12345" > .env
           chmod +x gradlew
 
       - name: Set up JDK 17
